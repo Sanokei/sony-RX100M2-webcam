@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -20,3 +20,10 @@ jobs:
         run: |
           xcrun swiftc macOS/Video.swift macOS/Tests.swift -o "$RUNNER_TEMP/tests"
           "$RUNNER_TEMP/tests"
+      - name: Build and verify universal Mac disk image
+        run: bash macOS/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SonyWebcam-Mac
+          path: dist/SonyWebcam-Mac.dmg
+          if-no-files-found: error

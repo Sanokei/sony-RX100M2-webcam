@@ -1,0 +1,28 @@
+Sony RX100 II Webcam for Mac
+macOS 14 or newer • Apple silicon and Intel
+
+One-time setup while online
+
+1. Drag Sony Webcam into Applications. Eject the disk image.
+2. Install OBS Studio from https://obsproject.com/download
+   Choose Apple Silicon for a MacBook Neo.
+3. Open OBS from Applications and approve the camera extension in System
+   Settings when prompted. Restart OBS if asked. Click Start Virtual Camera,
+   then Stop Virtual Camera. Quit OBS.
+4. Open Sony Webcam from Applications. This preview build isn't notarized.
+   If macOS cannot verify the developer and you trust this download, go to
+   System Settings → Privacy & Security → Open Anyway for Sony Webcam.
+
+For each call
+
+1. Enable Ctrl with Smartphone on the RX100 II. Join the Wi-Fi network
+   shown on its screen. This network has no internet. Use Ethernet or
+   USB tethering for internet if you need it during a call.
+2. Open Sony Webcam. Allow Local Network access. The app connects
+   automatically and shows a preview.
+3. When you see Live, choose OBS Virtual Camera in your video app.
+   Choose your microphone separately. Keep Sony Webcam open or minimized.
+4. Click Stop or quit Sony Webcam when you're finished.
+
+Need help? Click Set Up in Sony Webcam or visit
+https://obsproject.com/kb/virtual-camera-troubleshooting
