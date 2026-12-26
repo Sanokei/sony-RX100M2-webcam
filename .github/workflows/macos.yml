@@ -1,0 +1,22 @@
+name: Mac webcam
+on:
+  push:
+    branches: [codex/macos]
+  pull_request:
+    paths: ['macOS/**', '.github/workflows/macos.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the video pipeline
+        run: |
+          xcrun swiftc macOS/Video.swift macOS/Tests.swift -o "$RUNNER_TEMP/tests"
+          "$RUNNER_TEMP/tests"
