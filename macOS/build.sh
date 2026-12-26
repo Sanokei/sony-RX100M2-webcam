@@ -18,7 +18,7 @@ for arch in arm64 x86_64; do
 done
 binary="$contents/MacOS/SonyWebcam"
 lipo -create "$work/arm64" "$work/x86_64" -output "$binary"
-lipo -verify_arch arm64 x86_64 "$binary"
+lipo "$binary" -verify_arch arm64 x86_64
 codesign --force --sign - "$app"
 codesign --verify --strict --verbose=2 "$app"
 ln -s /Applications "$stage/Applications"
