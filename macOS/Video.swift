@@ -79,7 +79,7 @@ final class VirtualCamera {
 
     private static func ids(_ object: CMIOObjectID, _ selector: CMIOObjectPropertySelector) -> [CMIOObjectID] {
         var address = CMIOObjectPropertyAddress(mSelector: selector,
-            mScope: CMIOObjectPropertyScopeGlobal, mElement: CMIOObjectPropertyElementMain)
+            mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeGlobal), mElement: 0)
         var size: UInt32 = 0
         guard CMIOObjectGetPropertyDataSize(object, &address, 0, nil, &size) == noErr,
               size > 0 else { return [] }
@@ -93,7 +93,7 @@ final class VirtualCamera {
 
     private static func isOBS(_ id: CMIODeviceID) -> Bool {
         var address = CMIOObjectPropertyAddress(mSelector: CMIOObjectPropertySelector(kCMIOObjectPropertyName),
-            mScope: CMIOObjectPropertyScopeGlobal, mElement: CMIOObjectPropertyElementMain)
+            mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeGlobal), mElement: 0)
         var name: Unmanaged<CFString>?
         var used: UInt32 = 0
         guard CMIOObjectGetPropertyData(id, &address, 0, nil, UInt32(MemoryLayout.size(ofValue: name)),
