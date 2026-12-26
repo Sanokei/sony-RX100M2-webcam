@@ -1,6 +1,30 @@
 import AppKit
 import CoreMedia
 
+// Intercept both Sony requests. End each short stream to force the app
+// through the same reconnection path as a dropped camera Wi-Fi link.
+final class SonyStub: URLProtocol {
+    static var responseData = Data()
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func stopLoading() {}
+    override func startLoading() {
+        let url = request.url!
+        precondition(url.host == "10.0.0.1")
+        let reply = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: nil)!
+        client?.urlProtocol(self, didReceive: reply, cacheStoragePolicy: .notAllowed)
+        if url.port == 10000 {
+            precondition(url.path == "/camera" && request.httpMethod == "POST")
+            client?.urlProtocol(self, didLoad: Data("{}".utf8))
+        } else {
+            precondition(url.port == 60152 && url.path == "/liveview.JPG" && request.httpMethod == "GET")
+            client?.urlProtocol(self, didLoad: Self.responseData.prefix(7))
+            client?.urlProtocol(self, didLoad: Self.responseData.dropFirst(7))
+        }
+        client?.urlProtocolDidFinishLoading(self)
+    }
+}
+
 @main
 struct Tests {
     static func packet(_ data: Data, padding: Int = 3) -> Data {
@@ -54,5 +78,19 @@ struct Tests {
         precondition(sample.isValid && sample.presentationTimeStamp.isValid)
         precondition(CMSampleBufferGetImageBuffer(sample) != nil)
         print("Sony packet, JPEG, 720p crop, preview and Core Media checks passed")
+
+        SonyStub.responseData = bytes
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [SonyStub.self]
+        let received = DispatchSemaphore(value: 0)
+        let bridge = Bridge(configuration: config) { _, preview in
+            if preview != nil { received.signal() }
+        }
+        bridge.start()
+        for _ in 0..<2 {
+            precondition(received.wait(timeout: .now() + 10) == .success, "Missing preview after reconnect")
+        }
+        bridge.stop()
+        print("Simulated Wi-Fi stream and reconnection checks passed")
     }
 }

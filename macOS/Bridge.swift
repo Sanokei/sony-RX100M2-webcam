@@ -19,8 +19,10 @@ final class Bridge: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private var retryOutput = 0.0
     private var status = Status.waiting
     private let update: (Status, CGImage?) -> Void
+    private let configuration: URLSessionConfiguration
 
-    init(update: @escaping (Status, CGImage?) -> Void) {
+    init(configuration: URLSessionConfiguration = .ephemeral, update: @escaping (Status, CGImage?) -> Void) {
+        self.configuration = configuration
         self.update = update
     }
 
@@ -29,7 +31,7 @@ final class Bridge: NSObject, URLSessionDataDelegate, @unchecked Sendable {
             let delegates = OperationQueue()
             delegates.maxConcurrentOperationCount = 1
             delegates.underlyingQueue = self.worker
-            let config = URLSessionConfiguration.ephemeral
+            let config = self.configuration
             config.timeoutIntervalForRequest = 5
             config.requestCachePolicy = .reloadIgnoringLocalCacheData
             self.session = URLSession(configuration: config, delegate: self, delegateQueue: delegates)
@@ -69,6 +71,13 @@ final class Bridge: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         }.resume()
     }
 
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        // The camera endpoints are fixed. Don't follow captive portal redirects.
+        completionHandler(nil)
+    }
+
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
         guard dataTask === stream else { return }
         do {
@@ -102,6 +111,7 @@ final class Bridge: NSObject, URLSessionDataDelegate, @unchecked Sendable {
             if last != nil {
                 last = nil
                 camera = nil
+                retryOutput = 0
                 status = .waiting
                 update(status, nil)
             }
